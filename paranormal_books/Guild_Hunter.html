@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crimson Oath - Whispers of the Veil</title>
+    <!-- Google Fonts for a mystical and elegant touch -->
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Spectral:wght@400;700&family=Merriweather:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        /* General body styling for a soft, ethereal background */
+        body {
+            font-family: 'Merriweather', serif;
+            background: linear-gradient(135deg, #02000a 0%, #0c051a 40%, #1a0f30 100%); /* Deep cosmic background */
+            color: #e0e0e0;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Subtle starry background effect - matching the main archive page */
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml;utf8,<svg width="100%" height="100%" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><circle cx="10" cy="10" r="0.2" fill="white" opacity="0.5"/><circle cx="50" cy="70" r="0.3" fill="white" opacity="0.6"/><circle cx="90" cy="30" r="0.1" fill="white" opacity="0.4"/><circle cx="20" cy="40" r="0.25" fill="white" opacity="0.7"/><circle cx="70" cy="20" r="0.15" fill="white" opacity="0.5"/><circle cx="30" cy="90" r="0.2" fill="white" opacity="0.6"/><circle cx="45" cy="15" r="0.1" fill="white" opacity="0.4"/><circle cx="80" cy="85" r="0.25" fill="white" opacity="0.7"/><circle cx="5" cy="60" r="0.15" fill="white" opacity="0.5"/><circle cx="60" cy="5" r="0.2" fill="white" opacity="0.6"/></svg>') repeat;
+            opacity: 0.2;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .container {
+            max-width: 1000px; /* Wider container for book details */
+            width: 90%;
+            margin: 3rem auto;
+            background: rgba(10, 5, 20, 0.9); /* Darker, slightly opaque background for content block */
+            padding: 3.5rem; /* More padding */
+            border-radius: 25px; /* Softer rounded corners */
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.7), 0 0 30px rgba(240, 248, 255, 0.5); /* Deep shadow with glowing edge */
+            position: relative; /* For download button positioning */
+            border: 1px solid rgba(240, 248, 255, 0.3); /* Subtle starlight border */
+        }
+
+        .back-to-archive {
+            position: absolute;
+            top: 25px;
+            left: 25px;
+            display: inline-flex; /* Use flex for icon and text alignment */
+            align-items: center;
+            background: linear-gradient(to right, #2e0d3a, #0a0515); /* Darker gradient */
+            color: #f0f8ff;
+            padding: 0.6rem 1.2rem;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.95rem;
+            letter-spacing: 0.05em;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4), 0 0 10px rgba(240, 248, 255, 0.3);
+            transition: all 0.3s ease;
+            z-index: 10; /* Ensure it's above other content */
+        }
+
+        .back-to-archive:hover {
+            background: linear-gradient(to left, #3e1950, #1c0e35);
+            transform: translateY(-3px);
+            box-shadow: 0 7px 20px rgba(0, 0, 0, 0.5), 0 0 15px rgba(240, 248, 255, 0.5);
+        }
+        
+        /* Font Awesome for arrow icon */
+        .back-to-archive::before {
+            content: '\2190'; /* Left arrow character */
+            margin-right: 8px;
+            font-size: 1.2em;
+        }
+
+
+        h1 {
+            font-family: 'Cinzel', serif;
+            color: #e0f2f7;
+            font-size: 3.8rem; /* Grand title */
+            text-shadow: 0 0 25px rgba(224, 242, 247, 0.8);
+            margin-bottom: 2.5rem;
+            text-align: center;
+            letter-spacing: 0.1em;
+        }
+
+        .book-info {
+            display: flex;
+            gap: 3rem; /* Space between cover and summary */
+            margin-bottom: 4rem; /* Space before series section */
+            align-items: flex-start; /* Align items to the top */
+            position: relative;
+        }
+
+        .book-cover {
+            flex-shrink: 0; /* Prevent cover from shrinking */
+            width: 300px; /* Fixed width for cover image */
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6), 0 0 20px rgba(240, 248, 255, 0.3); /* Shadow with glow */
+            border-radius: 15px; /* Rounded corners for cover */
+            overflow: hidden;
+            border: 1px solid rgba(240, 248, 255, 0.2);
+        }
+
+        .book-cover img {
+            width: 100%;
+            height: auto;
+            display: block;
+            border-radius: 15px;
+            filter: brightness(0.85) contrast(1.1); /* Slightly darkens and adds contrast */
+        }
+
+        .book-summary {
+            flex-grow: 1; /* Summary takes remaining space */
+        }
+
+        .book-summary h2 {
+            font-family: 'Spectral', serif;
+            font-size: 2.2rem;
+            color: #b3e0ff; /* Ethereal blue */
+            margin-top: 0;
+            margin-bottom: 1.5rem;
+            text-shadow: 0 0 15px rgba(179, 224, 255, 0.4);
+        }
+
+        .book-summary p {
+            font-family: 'Merriweather', serif;
+            font-size: 1.1rem;
+            color: #c8d8e8; /* Silvery blue */
+            line-height: 1.8;
+            margin-bottom: 1rem;
+        }
+
+        .book-summary p:last-of-type {
+            margin-bottom: 0;
+        }
+
+        /* Download button on top right */
+        .download-option {
+            position: absolute;
+            top: 25px; /* Adjust as needed */
+            right: 25px; /* Adjust as needed */
+            z-index: 10; /* Ensure it's clickable */
+        }
+
+        .download-button {
+            display: inline-block;
+            background: linear-gradient(to right, #4a148c, #2e0d3a, #0a0515); /* Deep galaxy gradient */
+            color: #fff;
+            padding: 0.9rem 1.8rem;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 1rem;
+            letter-spacing: 0.08em;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5), 0 0 15px rgba(240, 248, 255, 0.5);
+            transition: all 0.4s ease;
+            border: none;
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+
+        .download-button:hover {
+            background: linear-gradient(to left, #512da8, #3e1950, #1c0e35);
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6), 0 0 25px rgba(240, 248, 255, 0.7);
+        }
+
+        .series-section {
+            text-align: center;
+        }
+
+        .series-section h2 {
+            font-family: 'Cinzel', serif;
+            font-size: 2.8rem;
+            color: #add8e6; /* Light blue for series title */
+            margin-bottom: 3rem;
+            text-shadow: 0 0 20px rgba(173, 216, 230, 0.6);
+            letter-spacing: 0.08em;
+        }
+
+        .series-books {
+            display: flex;
+            flex-wrap: wrap; /* Allow cards to wrap */
+            justify-content: center;
+            gap: 2rem; /* Spacing between series cards */
+        }
+
+        .series-book-card {
+            background: rgba(15, 8, 30, 0.9); /* Darker card background */
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5), 0 0 15px rgba(240, 248, 255, 0.3);
+            overflow: hidden;
+            width: 150px; /* Small fixed width for series cards */
+            text-align: center;
+            padding-bottom: 1rem;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: 1px solid rgba(240, 248, 255, 0.15);
+            cursor: pointer;
+        }
+
+        .series-book-card:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6), 0 0 20px rgba(240, 248, 255, 0.4);
+        }
+
+        .series-book-card img {
+            width: 100%;
+            height: auto;
+            display: block;
+            border-radius: 12px 12px 0 0;
+            margin-bottom: 0.8rem;
+            filter: brightness(0.8);
+        }
+
+        .series-book-card h3 {
+            font-family: 'Spectral', serif;
+            font-size: 1rem;
+            color: #d0e0f0;
+            margin: 0 0.5rem;
+            line-height: 1.3;
+            text-shadow: 0 0 5px rgba(208, 224, 240, 0.3);
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 992px) {
+            .container {
+                padding: 2.5rem;
+            }
+            h1 {
+                font-size: 3.2rem;
+            }
+            .book-info {
+                flex-direction: column; /* Stack cover and summary on smaller screens */
+                align-items: center;
+                gap: 2rem;
+            }
+            .book-cover {
+                width: 250px; /* Slightly smaller cover */
+            }
+            .book-summary h2 {
+                font-size: 1.8rem;
+                text-align: center;
+            }
+            .book-summary p {
+                font-size: 1rem;
+            }
+            .download-option {
+                top: auto;
+                bottom: 25px; /* Move download button to bottom right on small screens */
+                right: 25px;
+            }
+            .series-section h2 {
+                font-size: 2.2rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 2rem;
+            }
+            .back-to-archive {
+                top: 15px;
+                left: 15px;
+                padding: 0.5rem 1rem;
+                font-size: 0.85rem;
+            }
+            h1 {
+                font-size: 2.8rem;
+                margin-bottom: 2rem;
+            }
+            .book-cover {
+                width: 200px; /* Even smaller cover */
+            }
+            .book-summary h2 {
+                font-size: 1.6rem;
+            }
+            .book-summary p {
+                font-size: 0.9rem;
+            }
+            .download-button {
+                padding: 0.7rem 1.4rem;
+                font-size: 0.9rem;
+            }
+            .series-section h2 {
+                font-size: 1.8rem;
+                margin-bottom: 2rem;
+            }
+            .series-book-card {
+                width: 120px;
+                padding-bottom: 0.8rem;
+            }
+            .series-book-card h3 {
+                font-size: 0.9rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                margin: 1.5rem auto;
+                padding: 1.5rem;
+            }
+            h1 {
+                font-size: 2.2rem;
+            }
+            .book-summary h2 {
+                font-size: 1.4rem;
+            }
+            .series-section h2 {
+                font-size: 1.6rem;
+            }
+            .series-books {
+                gap: 1.2rem;
+            }
+            .series-book-card {
+                width: 100px;
+            }
+            .series-book-card h3 {
+                font-size: 0.85rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <a href="paranormal.html" class="back-to-archive">Back to Archives</a>
+
+        <!-- Download option at the top right -->
+        <div class="download-option">
+            <a href="path/to/crimson_oath.epub" download="Crimson_Oath.epub" class="download-button">Summon Tome</a>
+        </div>
+
+        <h1>Crimson Oath</h1>
+
+        <div class="book-info">
+            <div class="book-cover">
+                <img src="https://placehold.co/300x450/0a0515/FFFFFF?text=Crimson+Oath" alt="Crimson Oath Book Cover">
+            </div>
+            <div class="book-summary">
+                <h2>A Vampire's Heart, A Mortal's Soul</h2>
+                <p>In the ancient city of Veridian, where moonlight dances on cobblestone streets and shadows hold forgotten secrets, Elara, a spirited young artist, finds herself drawn into a world she never knew existed. Her chance encounter with Lord Kaelen, the enigmatic and immortal leader of the city's hidden vampire coven, ignites a passion that defies the laws of their separate realms.</p>
+                <p>Their forbidden love blossoms amidst brewing political intrigue and the fragile peace between mortals and the supernatural. As ancient prophecies stir and rival factions within the vampire community vie for power, Elara and Kaelen must navigate a treacherous landscape of betrayal, sacrifice, and dark magic. Can their love withstand the weight of centuries-old hatreds and avert a war that threatens to engulf both their worlds?</p>
+                <p>Crimson Oath is the first book in 'The Veilbound Chronicles', a tale of gothic romance, thrilling suspense, and the enduring power of a love strong enough to challenge destiny itself.</p>
+            </div>
+        </div>
+
+        <!-- Series Section (if part of a series) -->
+        <div class="series-section">
+            <h2>The Veilbound Chronicles</h2>
+            <div class="series-books">
+                <!-- Current Book -->
+                <div class="series-book-card" style="background-color: rgba(60, 20, 90, 0.9);">
+                    <img src="paranormal_books/book_img/elemental_assassin.jpg" alt="Crimson Oath - Book 1">
+                    <h3>Crimson Oath (Book 1)</h3>
+                </div>
+                <!-- Other parts of the series -->
+                <a href="book_of_shadows_book.html" class="series-book-card">
+                    <img src="https://placehold.co/150x225/2E0D3A/FFFFFF?text=Book+2" alt="Book of Shadows - Book 2">
+                    <h3>Whispers of Shadow (Book 2)</h3>
+                </a>
+                <a href="ascension_book.html" class="series-book-card">
+                    <img src="https://placehold.co/150x225/0A0515/FFFFFF?text=Book+3" alt="Ascension - Book 3">
+                    <h3>Echoes of Ascension (Book 3)</h3>
+                </a>
+                <!-- Add more series parts as needed -->
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Whispers of the Veil - Arcane Archives</title>
+    <!-- Google Fonts for a mystical and elegant touch -->
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Spectral:wght@400;700&family=Merriweather:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        /* General body styling for a soft, ethereal background */
+        body {
+            font-family: 'Merriweather', serif; /* A classic, readable serif with gravitas */
+            /* Ethereal, mystical background gradient - darker, more cosmic */
+            background: linear-gradient(135deg, #02000a 0%, #0c051a 40%, #1a0f30 100%); /* Even darker, deeper space */
+            color: #e0e0e0; /* Lighter text for dark background */
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden; /* Prevent horizontal scroll */
+            position: relative;
+        }
+
+        /* Subtle starry background effect - slightly more prominent */
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            /* More varied star pattern */
+            background: url('data:image/svg+xml;utf8,<svg width="100%" height="100%" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><circle cx="10" cy="10" r="0.2" fill="white" opacity="0.5"/><circle cx="50" cy="70" r="0.3" fill="white" opacity="0.6"/><circle cx="90" cy="30" r="0.1" fill="white" opacity="0.4"/><circle cx="20" cy="40" r="0.25" fill="white" opacity="0.7"/><circle cx="70" cy="20" r="0.15" fill="white" opacity="0.5"/><circle cx="30" cy="90" r="0.2" fill="white" opacity="0.6"/><circle cx="45" cy="15" r="0.1" fill="white" opacity="0.4"/><circle cx="80" cy="85" r="0.25" fill="white" opacity="0.7"/><circle cx="5" cy="60" r="0.15" fill="white" opacity="0.5"/><circle cx="60" cy="5" r="0.2" fill="white" opacity="0.6"/></svg>') repeat;
+            opacity: 0.2; /* Even more visible stars for stronger night sky feel */
+            pointer-events: none;
+            z-index: -1; /* Ensure it stays behind other content */
+        }
+
+
+        /* Header styling */
+        header {
+            width: 100%;
+            padding: 3rem 1rem 2.5rem; /* Adjusted padding for a slightly less massive header with smaller cards */
+            text-align: center;
+            background: rgba(0, 0, 0, 0.9); /* Almost opaque black translucent header */
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.8); /* Deeper, more dramatic shadow */
+            margin-bottom: 3rem; /* Adjusted space below header */
+            backdrop-filter: blur(12px); /* Stronger frosty glass effect */
+            border-bottom: 2px solid rgba(173, 216, 230, 0.4); /* Subtle magical border, more defined */
+        }
+
+        header h1 {
+            font-family: 'Cinzel', serif; /* Ancient, grand title font */
+            font-size: 4.5rem; /* Slightly smaller for better balance with smaller cards */
+            color: #f0f8ff; /* Ghost white for a brilliant starlight effect */
+            margin: 0;
+            text-shadow: 0 0 30px rgba(240, 248, 255, 0.9), 0 0 50px rgba(240, 248, 255, 0.7); /* Intense magical glow */
+            letter-spacing: 0.18em; /* More spaced out for grandeur */
+        }
+
+        header p {
+            font-family: 'Spectral', serif; /* Elegant, descriptive font */
+            font-size: 1.6rem; /* Adjusted description size */
+            color: #e0f2ff; /* Softer, ethereal blue for description */
+            margin-top: 1.5rem;
+            max-width: 900px;
+            margin-left: auto;
+            margin-right: auto;
+            line-height: 1.5;
+            text-shadow: 1px 1px 8px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Flexible grid for books - crucial for random positioning */
+        .book-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); /* Min card width adjusted for smaller cards */
+            gap: 7rem; /* Significantly increased spacing to prevent overlap from random translations/rotations */
+            padding: 3rem; /* Adjusted padding around the grid */
+            max-width: 1800px; /* Even wider max width for the grid */
+            width: 100%;
+            justify-content: center;
+            align-items: flex-start; /* Align items to the start for better varying heights */
+        }
+
+        /* Individual book card styling */
+        .book-card {
+            background: rgba(10, 5, 20, 0.85); /* Darker, semi-transparent card background, like floating nebula */
+            border-radius: 20px; /* Rounded look */
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 20px rgba(240, 248, 255, 0.4); /* Enhanced shadow with starlight glow */
+            overflow: hidden;
+            display: flex;
+            height: 120px;
+            flex-direction: column;
+            align-items: center;
+            padding-bottom: 1.5rem; /* Adjusted padding */
+            transition: transform 0.5s ease, box-shadow 0.5s ease, background 0.5s ease;
+            position: relative;
+            z-index: 1;
+            border: 1px solid rgba(240, 248, 255, 0.2); /* Subtle starlight border for definition */
+            /* Random transforms and animation applied by JavaScript */
+            transform: translate(var(--card-translate-x, 0px), var(--card-translate-y, 0px)) rotate(var(--card-rotate, 0deg));
+            animation: floatAnimation var(--animation-duration, 10s) infinite alternate ease-in-out var(--animation-delay, 0s);
+            will-change: transform, box-shadow; /* Optimize for animation */
+        }
+
+        @keyframes floatAnimation {
+            0% {
+                transform: translate(var(--card-translate-x, 0px), var(--card-translate-y, 0px)) rotate(var(--card-rotate, 0deg));
+            }
+            50% {
+                transform: translate(calc(var(--card-translate-x, 0px) + var(--float-offset-x, 10px)), calc(var(--card-translate-y, 0px) + var(--float-offset-y, 10px))) rotate(calc(var(--card-rotate, 0deg) + var(--float-rotate, 3deg)));
+            }
+            100% {
+                transform: translate(var(--card-translate-x, 0px), var(--card-translate-y, 0px)) rotate(var(--card-rotate, 0deg));
+            }
+        }
+
+
+        .book-card:hover {
+            transform: translate(var(--card-translate-x, 0px), calc(var(--card-translate-y, 0px) - 15px)) scale(1.1) rotate(var(--card-rotate, 0deg)); /* More pronounced lift and enlarge on hover */
+            background: rgba(20, 10, 40, 0.95); /* Slightly brighter background on hover */
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), 0 0 40px rgba(240, 248, 255, 0.6); /* Stronger glow and shadow */
+            animation-play-state: paused; /* Pause floating animation on hover */
+        }
+
+        /* Magical shimmer effect on hover */
+        .book-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(240,248,255,0.5) 0%, transparent 70%); /* Brighter starlight shimmer */
+            opacity: 0;
+            transition: opacity 0.6s ease;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .book-card:hover::before {
+            opacity: 1;
+            animation: shimmer-pulse 1.8s infinite alternate ease-in-out; /* Pulsating shimmer */
+        }
+
+        @keyframes shimmer-pulse {
+            0% { transform: translate(-50%, -50%) rotate(0deg) scale(0.8); opacity: 0.7; }
+            100% { transform: translate(-50%, -50%) rotate(360deg) scale(1.2); opacity: 1; }
+        }
+
+        .book-card img {
+            width: 100%;
+            height: auto; /* Will be scaled by JS */
+            border-radius: 20px 20px 0 0; /* Match card radius at top */
+            object-fit: cover;
+            /* max-height removed, height will be controlled by JS for randomized small sizes */
+            margin-bottom: 0.8rem; /* Reduced margin for smaller cards */
+            filter: brightness(0.8) contrast(1.1); /* Darker and more contrast for mystic feel */
+            border-bottom: 1px solid rgba(240, 248, 255, 0.25); /* Subtle separation line */
+        }
+
+        .book-card h2 {
+            font-family: 'Cinzel', serif; /* Grand, magical title for books */
+            font-size: 1.3rem; /* Significantly smaller book titles */
+            color: #d0e0f0; /* Lighter blue for book titles */
+            text-align: center;
+            margin: 0 0.8rem 0.4rem; /* Reduced margins */
+            line-height: 1.2;
+            z-index: 1;
+            text-shadow: 0 0 8px rgba(208, 224, 240, 0.5); /* Soft glow for book titles */
+        }
+
+        .book-card p {
+            font-family: 'Merriweather', serif; /* Readable serif for descriptions */
+            font-size: 0.85rem; /* Significantly smaller description text */
+            color: #c8d8e8; /* Silvery blue for description */
+            text-align: center;
+            margin: 0 0.8rem 1.2rem; /* Reduced margins */
+            flex-grow: 1;
+            z-index: 1;
+            line-height: 1.4;
+        }
+
+        /* Download button styling */
+        .download-button {
+            display: inline-block;
+            background: linear-gradient(to right, #4a148c, #2e0d3a, #0a0515); /* Deep galaxy gradient, darker */
+            color: #fff;
+            padding: 0.8rem 1.5rem; /* Smaller button for smaller cards */
+            border-radius: 50px; /* Pill-shaped button */
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.9rem; /* Smaller font size */
+            letter-spacing: 0.08em; /* Adjusted letter spacing */
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5), 0 0 15px rgba(240, 248, 255, 0.5); /* Enhanced shadow with starlight glow */
+            transition: all 0.4s ease;
+            border: none;
+            cursor: pointer;
+            z-index: 1;
+            text-transform: uppercase; /* Make it feel more commanding */
+        }
+
+        .download-button:hover {
+            background: linear-gradient(to left, #512da8, #3e1950, #1c0e35); /* Reverse, slightly brighter gradient on hover */
+            transform: translateY(-5px) scale(1.02); /* More pronounced lift */
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6), 0 0 25px rgba(240, 248, 255, 0.7); /* Stronger glow and shadow */
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 1200px) {
+            header h1 {
+                font-size: 3.8rem;
+            }
+            header p {
+                font-size: 1.4rem;
+            }
+            .book-grid {
+                grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); /* Adjusted min width */
+                padding: 2.5rem;
+                gap: 6rem;
+            }
+            .book-card h2 {
+                font-size: 1.2rem;
+            }
+            .book-card p {
+                font-size: 0.8rem;
+            }
+            .download-button {
+                padding: 0.7rem 1.4rem;
+                font-size: 0.85rem;
+            }
+        }
+
+        @media (max-width: 992px) {
+            header h1 {
+                font-size: 3rem;
+            }
+            header p {
+                font-size: 1.2rem;
+                padding: 0 1.5rem;
+            }
+            .book-grid {
+                grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+                gap: 5rem;
+                padding: 2rem;
+            }
+            .book-card h2 {
+                font-size: 1.1rem;
+            }
+            .book-card p {
+                font-size: 0.75rem;
+            }
+            .download-button {
+                padding: 0.6rem 1.2rem;
+                font-size: 0.8rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 2.5rem;
+                letter-spacing: 0.08em;
+            }
+            header p {
+                font-size: 1rem;
+                padding: 0 1rem;
+            }
+            .book-grid {
+                grid-template-columns: repeat(auto-fit, minmax(80px, 1fr)); /* Allow even smaller cards */
+                gap: 4rem; /* Adjust gap for tablet screens */
+                padding: 1.5rem;
+            }
+            .book-card {
+                padding-bottom: 1.2rem;
+                border-radius: 15px;
+            }
+            .book-card h2 {
+                font-size: 1rem;
+                margin-bottom: 0.6rem;
+            }
+            .book-card p {
+                font-size: 0.7rem;
+                margin-bottom: 1rem;
+            }
+            .download-button {
+                padding: 0.5rem 1rem;
+                font-size: 0.75rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            header h1 {
+                font-size: 2rem;
+                line-height: 1.1;
+                letter-spacing: 0.05em;
+            }
+            header p {
+                font-size: 0.85rem;
+            }
+            .book-grid {
+                grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); /* Single column or fewer, but still floating */
+                padding: 1rem;
+                gap: 3rem; /* Adjust gap for mobile screens */
+            }
+            .book-card {
+                width: 90%; /* Maintain smallness but allow full width in single column */
+                max-width: none;
+                margin: 0 auto;
+                padding-bottom: 1rem;
+                border-radius: 12px;
+            }
+            .book-card img {
+                max-height: 150px; /* Constraint for mobile view */
+            }
+            .book-card h2 {
+                font-size: 0.9rem;
+            }
+            .book-card p {
+                font-size: 0.65rem;
+            }
+            .download-button {
+                padding: 0.4rem 0.8rem;
+                font-size: 0.7rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Whispers of the Veil</h1>
+        <p>Step through the shimmering curtain into realms where ancient spirits linger, hidden powers awaken, and the very fabric of reality bends. These arcane archives hold tales that will challenge your perceptions and thrill your soul, inviting you to discover what lies beyond the known world, under the vast cosmic tapestry.</p>
+    </header>
+
+    <main class="book-grid">
+
+        <!--Elemental Assassin-->
+        <a href="./paranormal_books/elemental_assassin/Elemental_Assassin.html" class="book-card">
+        <img src="paranormal_books/elemental_assassin/elemental_assassin.jpg" alt="Book Cover: Elemental Assassin">
+        </a>
+
+        <!--Guild Hunter-->
+        <a href="./paranormal_books/Guild_Hunter.html" class="book-card">
+        <img src="paranormal_books/book_img/guild_hunter.jpg" alt="Book Cover: Elemental Assassin">
+        </a>
+
+        <!--Halfway to the Grave-->
+        <a href="./paranormal_books/Halfway_to_the_grave.html" class="book-card">
+        <img src="paranormal_books/book_img/halfway_to_the_grave.jpg" alt="Book Cover: Elemental Assassin">
+        </a>
+
+        <!--Kiss of Midnight-->
+        <a href="./paranormal_books/Kiss_of_Midnight.html" class="book-card">
+        <img src="paranormal_books/book_img/kiss_of_midnight.jpg" alt="Book Cover: Elemental Assassin">
+        </a>
+
+        <!--Immortals After Dark-->
+        <a href="./paranormal_books/Immortal_after_dark.html" class="book-card">
+        <img src="paranormal_books/book_img/immortal_after_dark.jpg" alt="Book Cover: Elemental Assassin">
+        </a>
+
+        <!--Night Huntress World-->
+        <a href="./paranormal_books/Night_hunteress_world.html" class="book-card">
+        <img src="paranormal_books/book_img/night_hunteress_world.jpg" alt="Book Cover: Elemental Assassin">
+        </a>
+
+        <!--Shadow Bonds-->
+        <a href="./paranormal_books/shadow_bonds.html" class="book-card">
+        <img src="paranormal_books/book_img/shadow_bonds.jpg" alt="Book Cover: Elemental Assassin">
+        </a>
+
+        <!--hush Hush-->
+        <a href="./paranormal_books/Hush_Hush.html" class="book-card">
+        <img src="paranormal_books/book_img/hush_hush.jpg" alt="Book Cover: Elemental Assassin">
+        </a>
+
+        <!--ACOTAR-->
+        <a href="./paranormal_books/actar.html" class="book-card">
+        <img src="paranormal_books/book_img/acotar.jpg" alt="Book Cover: Elemental Assassin">
+        </a>
+
+        <!--Bloodlines-->
+        <a href="./paranormal_books/bloodlines.html" class="book-card">
+        <img src="paranormal_books/book_img/bloodlines.jpg" alt="Book Cover: Elemental Assassin">
+        </a>
+
+        <!--Fallen-->
+        <a href="./paranormal_books/Fallen.html" class="book-card">
+        <img src="paranormal_books/book_img/fallen.jpg" alt="Book Cover: Elemental Assassin">
+        </a>
+
+        <!--House of Night-->
+        <a href="./paranormal_books/house_of_night.html" class="book-card">
+        <img src="paranormal_books/book_img/house_of_night.jpg" alt="Book Cover: Elemental Assassin">
+        </a>
+
+        <!--Lux-->
+        <a href="./paranormal_books/lux.html" class="book-card">
+        <img src="paranormal_books/book_img/lux.jpg" alt="Book Cover: Elemental Assassin">
+        </a>
+
+        <!--Matched-->
+        <a href="./paranormal_books/matched.html" class="book-card">
+        <img src="paranormal_books/book_img/matched.jpg" alt="Book Cover: Elemental Assassin">
+        </a>
+
+        <!--sHIFTERS-->
+        <a href="./paranormal_books/shifters.html" class="book-card">
+        <img src="paranormal_books/book_img/shifters.jpg" alt="Book Cover: Elemental Assassin">
+        </a>
+
+        <!--Soulless-->
+        <a href="./paranormal_books/soulless.html" class="book-card">
+        <img src="paranormal_books/book_img/soulless.jpg" alt="Book Cover: Elemental Assassin">
+        </a>
+
+        <!--The King-->
+        <a href="./paranormal_books/the_king.html" class="book-card">
+        <img src="paranormal_books/book_img/the king.jpg" alt="Book Cover: Elemental Assassin">
+        </a>
+
+        <!--The Immortal-->
+        <a href="./paranormal_books/the_immortals.html" class="book-card">
+        <img src="paranormal_books/book_img/the_immormatls.jpg" alt="Book Cover: Elemental Assassin">
+        </a>
+
+        <!--The Iron Fey-->
+        <a href="./paranormal_books/the_iron_fey.html" class="book-card">
+        <img src="paranormal_books/book_img/the_iron_fey.jpg" alt="Book Cover: Elemental Assassin">
+        </a>
+
+        <!--Wicked Lovely-->
+        <a href="./paranormal_books/wicked_lovely.html" class="book-card">
+        <img src="paranormal_books/book_img/wicked_lovely.jpg" alt="Book Cover: Elemental Assassin">
+        </a>
+
+        <!--Wolves of Mercy Falls-->
+        <a href="./paranormal_books/wolves_of_mercy_fall.html" class="book-card">
+        <img src="paranormal_books/book_img/wolves_of_mercy_fall.jpg" alt="Book Cover: Elemental Assassin">
+        </a>
+    </main>
+
+    <script>
+        window.onload = () => {
+            // Original splash screen logic
+            document.getElementById('splash').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('splash').style.display = 'none';
+                const mainContent = document.getElementById('main');
+                mainContent.style.display = 'block';
+                setTimeout(() => {
+                    mainContent.style.opacity = '1';
+
+                    // Apply random transforms and animations after main content is visible
+                    const bookCards = document.querySelectorAll('.book-card');
+                    bookCards.forEach(card => {
+                        // Randomize width and height for very small cards
+                        const randomWidth = Math.floor(Math.random() * (150 - 100 + 1)) + 100; // 100px to 150px
+                        const randomHeight = Math.floor(Math.random() * (200 - 150 + 1)) + 150; // 150px to 200px
+                        card.style.width = `${randomWidth}px`;
+                        card.style.height = `${randomHeight}px`;
+
+                        // Randomize initial rotation and translation (more aggressive)
+                        const randomRotate = (Math.random() * 25) - 12.5; // -12.5deg to +12.5deg
+                        const randomTranslateY = (Math.random() * 80) - 40; // -40px to +40px
+                        const randomTranslateX = (Math.random() * 60) - 30; // -30px to +30px
+
+                        card.style.setProperty('--card-rotate', `${randomRotate}deg`);
+                        card.style.setProperty('--card-translate-y', `${randomTranslateY}px`);
+                        card.style.setProperty('--card-translate-x', `${randomTranslateX}px`);
+
+                        // Randomize animation duration and delay for varied floating
+                        const randomDuration = Math.floor(Math.random() * (18 - 10 + 1)) + 10; // 10s to 18s
+                        const randomDelay = (Math.random() * -9); // -9s to 0s (negative to start at different animation points)
+
+                        card.style.setProperty('--animation-duration', `${randomDuration}s`);
+                        card.style.setProperty('--animation-delay', `${randomDelay}s`);
+
+                        // Small random offsets for the float animation itself (more noticeable)
+                        const floatOffsetX = (Math.random() * 12) - 6; // -6px to +6px
+                        const floatOffsetY = (Math.random() * 12) - 6; // -6px to +6px
+                        const floatRotate = (Math.random() * 6) - 3; // -3deg to +3deg
+
+                        card.style.setProperty('--float-offset-x', `${floatOffsetX}px`);
+                        card.style.setProperty('--float-offset-y', `${floatOffsetY}px`);
+                        card.style.setProperty('--float-rotate', `${floatRotate}deg`);
+                    });
+
+                }, 50);
+            }, 1000);
+        };
+    </script>
+</body>
+</html>

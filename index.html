@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Grand Library of Forgotten Tales</title>
+    <!-- Google Font: Georgia for a classic library feel, Inter for general text -->
+    <link href="https://fonts.googleapis.com/css2?family=Georgia:wght@400;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background: #f8f5f0; /* Soft, warm background for the library */
+            margin: 0;
+            font-family: 'Georgia', serif; /* Elegant serif font for primary text */
+            color: #333;
+            overflow: hidden; /* Hide scrollbars during animation for smooth transitions */
+        }
+
+        /* Splash screen - sets the initial immersive mood */
+        #splash {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            background: #1a1a1a; /* Darker, mysterious background */
+            color: #e0d9c9; /* Soft, aged paper color for text */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-size: 2.5rem; /* Larger, more impactful welcome message */
+            z-index: 1000; /* Ensure splash screen is on top */
+            transition: opacity 1.5s ease-out; /* Slower fade-out for a dramatic effect */
+            text-align: center;
+            padding: 2rem;
+            box-sizing: border-box;
+            line-height: 1.4;
+        }
+
+        #splash #welcome {
+            font-family: 'Georgia', serif;
+            margin-bottom: 1rem;
+            text-shadow: 0 0 15px rgba(255, 255, 255, 0.4); /* Subtle glow */
+        }
+
+        #splash #typing {
+            font-family: 'Inter', sans-serif; /* A more modern font for the typing effect */
+            font-size: 1.5rem;
+            min-height: 1.8rem; /* Prevent layout shift during typing */
+            border-right: 2px solid #e0d9c9; /* Cursor effect */
+            white-space: nowrap;
+            overflow: hidden;
+            animation: blink-caret .75s step-end infinite;
+        }
+
+        @keyframes blink-caret {
+            from, to { border-color: transparent }
+            50% { border-color: #e0d9c9 }
+        }
+
+        #main {
+            display: none; /* Initially hidden */
+            padding: 2rem;
+            opacity: 0;
+            transition: opacity 1s ease-in; /* Fade in main content */
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 3rem; /* More space below title */
+            font-size: 3.5rem; /* Larger, grander title */
+            color: #5a4a3a; /* Earthy tone for the title */
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.1);
+        }
+
+        /* Shelves container */
+        .shelves {
+            display: flex;
+            flex-direction: row;
+            justify-content: center;
+            gap: 3rem; /* Increased gap between shelves */
+            flex-wrap: wrap;
+            padding: 1rem;
+        }
+
+        /* Base shelf styling */
+        .shelf {
+            position: relative;
+            width: 320px; /* Slightly wider shelves */
+            height: 550px; /* Slightly adjusted height */
+            background-size: cover;
+            background-position: center;
+            border-radius: 12px; /* More rounded corners */
+            cursor: pointer;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.35); /* Deeper shadow */
+            overflow: hidden;
+            transition: transform .3s ease, box-shadow .3s ease; /* Smoother transitions */
+            background-color: #888; /* default if no image */
+            transform-origin: center center; /* Default origin for hover effect */
+        }
+
+        /* Placeholder background colors for shelves */
+        .shelf.paranormal { background-color: #3a2a5e; } /* Deep purple */
+        .shelf.academia { background-color: #2f3e46; } /* Dark forest green */
+        .shelf.romance { background-color: #b23a48; } /* Rich crimson */
+
+        .shelf:hover {
+            transform: translateY(-8px) scale(1.02); /* More pronounced lift and slight scale on hover */
+            box-shadow: 0 16px 32px rgba(0,0,0,0.45); /* Even deeper shadow on hover */
+        }
+
+        /* Overlay text on shelf */
+        .shelf-content {
+            position: absolute;
+            bottom: 25px; /* Slightly higher text */
+            left: 35px; /* More padding */
+            right: 25px;
+            color: #fff;
+            text-shadow: 2px 2px 8px rgba(0,0,0,0.9); /* Stronger text shadow for readability */
+        }
+
+        .shelf-content h3 {
+            font-size: 2rem; /* Larger heading */
+            margin: 0;
+            font-family: 'Georgia', serif;
+        }
+
+        .shelf-content p {
+            margin: 0.7rem 0 0;
+            font-size: 1.1rem; /* Larger paragraph text */
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* ---------------------------------------------------------------------- */
+        /* BLACKHOLE ANIMATION STYLES */
+        /* ---------------------------------------------------------------------- */
+
+        /* Animation for the clicked shelf itself */
+        .shelf.sucking-in-shelf {
+            animation: suckingInShelf 1.5s forwards ease-in-out;
+            position: relative; /* Ensure z-index works */
+            z-index: 100; /* Bring the animating shelf to the front */
+            /* transform-origin is set by JavaScript for click point */
+        }
+
+        @keyframes suckingInShelf {
+            0% {
+                transform: scale(1);
+                border-radius: 12px; /* Initial border-radius */
+                opacity: 1;
+                box-shadow: 0 8px 16px rgba(0,0,0,0.35);
+                filter: brightness(1); /* Initial brightness */
+            }
+            50% {
+                transform: scale(0.1); /* Shrink significantly */
+                border-radius: 50%; /* Become circular */
+                opacity: 0.7;
+                background-color: #1a1a1a; /* Darken to suggest a blackhole */
+                box-shadow: 0 0 50px 15px rgba(0, 0, 0, 0.8); /* Stronger glow */
+                filter: brightness(0.5); /* Dim slightly */
+            }
+            100% {
+                transform: scale(0); /* Disappear completely */
+                border-radius: 50%;
+                opacity: 0;
+                background-color: black;
+                pointer-events: none;
+                filter: brightness(0); /* Fully dark */
+            }
+        }
+
+        /* The blackhole overlay that expands from the clicked shelf */
+        .blackhole-overlay {
+            position: fixed;
+            /* top, left will be set by JS dynamically to the clicked shelf's center */
+            width: 0; /* Starts tiny */
+            height: 0; /* Starts tiny */
+            background-color: black; /* Fallback and initial black color */
+            background-size: cover; /* Ensure the image covers the entire overlay */
+            background-position: center; /* Center the background image */
+            border-radius: 50%;
+            transform: translate(-50%, -50%); /* Keeps the center of the overlay at its top/left position */
+            opacity: 0; /* Start invisible */
+            z-index: 9999; /* Ensure it's on top of everything */
+            pointer-events: none;
+            will-change: width, height, opacity, transform; /* Optimize for animation */
+        }
+
+        .blackhole-overlay.expanding {
+            animation: expandingBlackhole 1.8s forwards ease-out; /* Slightly longer than shelf animation */
+        }
+
+        @keyframes expandingBlackhole {
+            0% {
+                width: 0;
+                height: 0;
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(0);
+            }
+            20% { /* Starts growing and becoming visible after the shelf begins shrinking */
+                width: 50px;
+                height: 50px;
+                opacity: 0.8; /* Image begins to appear */
+                transform: translate(-50%, -50%) scale(1);
+            }
+            100% {
+                width: 200vmax; /* Expands to cover the entire viewport */
+                height: 200vmax;
+                opacity: 1; /* Fully opaque, revealing the image */
+                transform: translate(-50%, -50%) scale(1); /* Maintain scale once fully expanded */
+            }
+        }
+
+        /* ---------------------------------------------------------------------- */
+        /* RESPONSIVE DESIGN */
+        /* ---------------------------------------------------------------------- */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.5rem;
+            }
+            .shelf {
+                width: 280px;
+                height: 500px;
+            }
+            .shelf-content h3 {
+                font-size: 1.6rem;
+            }
+            .shelf-content p {
+                font-size: 1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            #splash {
+                font-size: 1.8rem;
+            }
+            #splash #typing {
+                font-size: 1.2rem;
+            }
+            h1 {
+                font-size: 2rem;
+                margin-bottom: 2rem;
+            }
+            .shelves {
+                gap: 2rem;
+            }
+            .shelf {
+                width: 90%; /* Make shelves almost full width on small screens */
+                max-width: 300px;
+                height: 450px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Splash screen - A grand entrance to the library -->
+    <div id="splash">
+        <div id="welcome">Welcome, seeker of stories...</div>
+        <div id="typing"></div>
+    </div>
+
+    <!-- Main content - The shelves of your virtual library -->
+    <div id="main">
+        <h1>The Grand Library of Forgotten Tales</h1>
+
+        <div class="shelves">
+
+            <!-- Paranormal Shelf -->
+            <div class="shelf paranormal"
+                 style="background-image:url('download.jpg')"
+                 onclick="openPage('paranormal.html', event, 'entry1.jpg')">
+                <div class="shelf-content">
+                    <h3>Paranormal</h3>
+                    <p>Explore ghosts, witches, vampires, and more realms beyond belief…</p>
+                </div>
+            </div>
+
+            <!-- Academia Shelf -->
+            <div class="shelf academia"
+                 style="background-image:url('https://placehold.co/320x550/2f3e46/FFFFFF?text=Whispers+of+Academia')"
+                 onclick="openPage('academia.html', event, 'https://placehold.co/1920x1080/2f3e46/FFFFFF?text=Entering+Academic+World')">
+                <div class="shelf-content">
+                    <h3>Academia</h3>
+                    <p>Dive into dark academia, secret societies & forgotten mysteries…</p>
+                </div>
+            </div>
+
+            <!-- Romance Shelf -->
+            <div class="shelf romance"
+                 style="background-image:url('https://i.ibb.co/XyHD9M2/bookshelf3.jpg')"
+                 onclick="openPage('romance.html', event, 'https://placehold.co/1920x1080/b23a48/FFFFFF?text=Entering+Romance+World')">
+                <div class="shelf-content">
+                    <h3>Romance</h3>
+                    <p>Unravel love stories, heartbreaks, and eternal happily-ever-afters…</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // Typewriter effect for the splash screen messages
+        function typeWriter(text, elementId, delay, callback) {
+            let i = 0;
+            const element = document.getElementById(elementId);
+            element.innerHTML = ''; // Clear previous text
+            function typing() {
+                if (i < text.length) {
+                    element.innerHTML += text.charAt(i);
+                    i++;
+                    setTimeout(typing, delay);
+                } else if (callback) {
+                    setTimeout(callback, 1000); // Wait a bit after typing finishes
+                }
+            }
+            typing();
+        }
+
+        // Initialize splash screen and main content display
+        window.onload = () => {
+            setTimeout(() => {
+                // First message on splash screen
+                typeWriter("Prepare to journey through realms of ancient magic and timeless love.", "typing", 70, () => {
+                    // After typing, fade out splash screen and reveal main content
+                    document.getElementById('splash').style.opacity = '0';
+                    setTimeout(() => {
+                        document.getElementById('splash').style.display = 'none';
+                        const mainContent = document.getElementById('main');
+                        mainContent.style.display = 'block';
+                        // Trigger fade-in for main content
+                        setTimeout(() => {
+                            mainContent.style.opacity = '1';
+                        }, 50); // Small delay to allow display change to register
+                    }, 1500); // Matches splash fade-out duration
+                });
+            }, 1000); // Initial delay before typing starts
+        };
+
+        // Function to handle page opening with blackhole effect
+        function openPage(url, event, fullScreenImageUrl) { // Added fullScreenImageUrl parameter
+            const clickedShelf = event.currentTarget;
+            const rect = clickedShelf.getBoundingClientRect();
+
+            // Calculate the click point relative to the shelf for dynamic transform-origin
+            const originX = event.clientX - rect.left;
+            const originY = event.clientY - rect.top;
+
+            // Apply the shrinking/circular animation to the shelf itself
+            clickedShelf.style.transformOrigin = `${originX}px ${originY}px`;
+            clickedShelf.classList.add('sucking-in-shelf'); // Trigger shelf animation
+
+            // Create and position the blackhole overlay originating from the center of the clicked shelf
+            const overlay = document.createElement("div");
+            overlay.className = "blackhole-overlay";
+
+            // Set the background image for the overlay
+            if (fullScreenImageUrl) {
+                overlay.style.backgroundImage = `url('${fullScreenImageUrl}')`;
+            }
+
+            // Position the overlay's center at the center of the clicked shelf
+            overlay.style.top = `${rect.top + rect.height / 2}px`;
+            overlay.style.left = `${rect.left + rect.width / 2}px`;
+            document.body.appendChild(overlay);
+
+            // Trigger the expansion animation for the overlay
+            overlay.classList.add('expanding'); // Trigger overlay animation
+
+            const shelfAnimationDuration = 1500; // Matches CSS animation duration for suckingInShelf
+            const overlayAnimationDuration = 1800; // Matches CSS animation duration for expandingBlackhole
+
+            // Wait for both animations to finish before redirecting
+            setTimeout(() => {
+                window.location.href = url;
+            }, Math.max(shelfAnimationDuration, overlayAnimationDuration)); // Ensure the longest animation completes
+        }
+    </script>
+</body>
+</html>
